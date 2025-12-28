@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}验证真伪{% endblock %}
+
+{% block content %}
+<div class="verification-hero">
+    <h1>验证红酒真伪</h1>
+    <p class="subtitle">输入瓶身 NFC 芯片或二维码上的唯一编码，查看该瓶酒的完整数字身份和全生命周期记录。</p>
+    <form id="verifyForm" class="search-box">
+        <input type="text" id="bottleIdInput" placeholder="请输入酒瓶编码 (如: abc123...)" required>
+        <button type="submit" class="btn">立即验证</button>
+    </form>
+</div>
+
+<div id="verificationResult" class="card" style="display: none;">
+    <div class="seal-container">
+        <div id="authenticitySeal" class="seal">
+            <span id="sealIcon"></span>
+        </div>
+        <h2 id="sealText"></h2>
+    </div>
+
+    <div class="result-grid">
+        <div>
+            <h3>酒瓶详情</h3>
+            <table class="detail-table">
+                <tr><td><strong>酒庄：</strong></td><td id="metaProducer"></td></tr>
+                <tr><td><strong>年份：</strong></td><td id="metaVintage"></td></tr>
+                <tr><td><strong>葡萄品种：</strong></td><td id="metaGrape"></td></tr>
+                <tr><td><strong>批次号：</strong></td><td id="metaBatch"></td></tr>
+                <tr><td><strong>当前持有人：</strong></td><td id="metaOwner" class="mono"></td></tr>
+            </table>
+        </div>
+        <div>
+            <h3>溯源轨迹</h3>
+            <div id="lifecycleTimeline" class="timeline"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/consumer.js') }}"></script>
+{% endblock %}

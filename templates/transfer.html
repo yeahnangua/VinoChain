@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}所有权转让{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>转让所有权</h2>
+    <p class="subtitle">将红酒的数字所有权凭证 (NFT) 转让给经销商、零售商或消费者。</p>
+    <form id="transferForm">
+        <div class="form-group">
+            <label for="bottleSelect">选择酒瓶</label>
+            <select id="bottleSelect" required>
+                <option value="">-- 请选择一瓶酒 --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="recipient">接收方地址</label>
+            <input type="text" id="recipient" placeholder="输入接收方钱包地址或名称" required>
+        </div>
+        <button type="submit" class="btn btn-secondary">确认转让</button>
+        <button type="button" id="mineBtn" class="btn">挖矿确认交易</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/transfer.js') }}"></script>
+{% endblock %}

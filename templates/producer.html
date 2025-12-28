@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}酒庄入口{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>铸造数字身份 (NFT)</h2>
+    <p class="subtitle">为新装瓶的红酒在区块链上创建独一无二的数字通证，绑定物理瓶身的 NFC 芯片。</p>
+    <form id="mintForm">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="producer">酒庄名称</label>
+                <input type="text" id="producer" placeholder="如：拉菲酒庄" required>
+            </div>
+            <div class="form-group">
+                <label for="vintage">年份</label>
+                <input type="number" id="vintage" placeholder="2020" required>
+            </div>
+            <div class="form-group">
+                <label for="grape">葡萄品种</label>
+                <input type="text" id="grape" placeholder="如：赤霞珠" required>
+            </div>
+            <div class="form-group">
+                <label for="batch">批次/序列号</label>
+                <input type="text" id="batch" placeholder="如：B-9921" required>
+            </div>
+            <div class="form-group">
+                <label for="owner">所有者地址</label>
+                <input type="text" id="owner" placeholder="酒庄钱包地址" required>
+            </div>
+        </div>
+        <button type="submit" class="btn">铸造 NFT</button>
+        <button type="button" id="mineBtn" class="btn btn-secondary">挖矿确认交易</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>酒窖登记簿</h2>
+    <div class="table-responsive">
+        <table id="nftTable">
+            <thead>
+                <tr>
+                    <th>通证编号</th>
+                    <th>红酒信息</th>
+                    <th>批次</th>
+                    <th>当前持有人</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/producer.js') }}"></script>
+{% endblock %}

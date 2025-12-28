@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VinoChain | 奢华红酒溯源</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+    {% raw %}
+    <div id="app" v-cloak>
+        <header>
+            <nav>
+                <a href="#" class="logo" @click.prevent="currentView='home'">&#127815; VinoChain</a>
+                <div class="nav-links">
+                    <a href="#" :class="{active: currentView==='home'}" @click.prevent="currentView='home'">验证</a>
+                    <a href="#" :class="{active: currentView==='producer'}" @click.prevent="currentView='producer'">生产商</a>
+                    <a href="#" :class="{active: currentView==='logistics'}" @click.prevent="currentView='logistics'">物流</a>
+                    <a href="#" :class="{active: currentView==='transfer'}" @click.prevent="currentView='transfer'">转让</a>
+                    <a href="#" :class="{active: currentView==='explorer'}" @click.prevent="switchToExplorer()">区块浏览器</a>
+                    <a href="#" :class="{active: currentView==='tamper'}" @click.prevent="currentView='tamper'">篡改演示</a>
+                    <a href="#" class="reset-link" @click.prevent="resetChain">清除数据</a>
+                </div>
+            </nav>
+        </header>
+
+        <div v-if="loading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>区块链数据加载中...</p>
+        </div>
+
+        <div class="toast-container">
+            <div v-for="t in toasts" :key="t.id" class="toast" :class="t.type">{{ t.msg }}</div>
+        </div>
+
+        <main class="container">
+
+            <!-- HOME: 验证 -->
+            <div v-if="currentView === 'home'">
+                <div class="verification-hero">
+                    <h1>真伪验证</h1>
+                    <p class="subtitle">输入酒瓶通证编号，查询区块链上的完整溯源记录</p>
+                    <form @submit.prevent="verifyBottle" class="search-box">
+                        <input v-model="verifyId" placeholder="输入通证编号 (Token ID)" required>
+                        <button type="submit" class="btn">验证</button>
+                    </form>
+                </div>
+
+                <div v-if="verifyResult" class="card">
+                    <!-- Chain Integrity Warning -->
+                    <div v-if="chainValidation && !chainValidation.valid" class="chain-warning" style="background:var(--danger);color:white;padding:1rem;border-radius:8px;margin-bottom:1rem;text-align:center;">
+                        <strong style="font-size:1.2rem;">⚠️ 区块链完整性被破坏！</strong>
+                        <p style="margin:0.5rem 0 0 0;">检测到 {{ chainValidation.errors.length + chainValidation.broken_links.length }} 处异常，数据可能已被篡改。</p>
+                    </div>
+
+                    <div class="seal-container">
+                        <div class="seal" :class="(verifyResult.status === 'OK' && (!chainValidation || chainValidation.valid)) ? 'valid' : 'invalid'">
+                            <span v-if="verifyResult.status === 'OK' && (!chainValidation || chainValidation.valid)">&#10003;</span>
+                            <span v-else>&#9888;</span>
+                        </div>
+                        <h2 :style="{color: (verifyResult.status === 'OK' && (!chainValidation || chainValidation.valid)) ? 'var(--success)' : 'var(--danger)'}">
+                            <template v-if="chainValidation && !chainValidation.valid">数据被篡改 · 不可信</template>
+                            <template v-else-if="verifyResult.status === 'OK'">正品认证 · 品质完好</template>
+                            <template v-else>品质受损风险</template>
+                        </h2>
+                    </div>
+                    <div class="result-grid">
+                        <div>
+                            <h3>酒瓶详情</h3>
+                            <table class="detail-table">
+                                <tr><td><strong>酒庄:</strong></td><td>{{ verifyResult.nft.metadata.producer }}</td></tr>
+                                <tr><td><strong>年份:</strong></td><td>{{ verifyResult.nft.metadata.vintage }}</td></tr>
+                                <tr><td><strong>葡萄品种:</strong></td><td>{{ verifyResult.nft.metadata.grape }}</td></tr>
+                                <tr><td><strong>批次号:</strong></td><td>{{ verifyResult.nft.metadata.batch }}</td></tr>
+                                <tr><td><strong>当前持有人:</strong></td><td class="mono">{{ verifyResult.nft.owner }}</td></tr>
+                            </table>
+                        </div>
+                        <div>
+                            <h3>溯源轨迹</h3>
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-date">{{ formatDate(verifyResult.nft.created_at) }}</div>
+                                        <h4>铸造上链</h4>
+                                        <p>由 {{ verifyResult.nft.metadata.producer }} 创建</p>
+                                    </div>
+                                </div>
+                                <div v-for="tx in verifyResult.history" :key="tx.tx_id" class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-date">{{ formatDate(tx.timestamp) }}</div>
+                                        <h4>{{ tx.tx_type === 'TRANSFER' ? '所有权转让' : '传感器记录' }}</h4>
+                                        <p v-if="tx.tx_type === 'TRANSFER'">从 {{ shortHash(tx.payload.from) }} 转至 {{ shortHash(tx.payload.to) }}</p>
+                                        <p v-else>温度: {{ tx.payload.temperature }}°C · 位置: {{ tx.payload.location }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCER: 生产商 -->
+            <div v-if="currentView === 'producer'">
+                <div class="card">
+                    <h2>铸造红酒 NFT</h2>
+                    <p class="subtitle">为新酒瓶创建区块链数字身份</p>
+                    <form @submit.prevent="mintNFT" class="form-grid">
+                        <div class="form-group"><label>酒庄名称</label><input v-model="mintData.producer" required></div>
+                        <div class="form-group"><label>年份</label><input v-model="mintData.vintage" type="number" required></div>
+                        <div class="form-group"><label>葡萄品种</label><input v-model="mintData.grape" required></div>
+                        <div class="form-group"><label>批次号</label><input v-model="mintData.batch" required></div>
+                        <div class="form-group"><label>初始持有人</label><input v-model="mintData.owner" required></div>
+                    </form>
+                    <button @click="mintNFT" class="btn">铸造 NFT</button>
+                    <button @click="mineBlock" class="btn btn-secondary">挖矿确认交易</button>
+                </div>
+
+                <div class="card">
+                    <h2>酒窖登记簿</h2>
+                    <div class="table-responsive">
+                        <table id="nftTable">
+                            <thead><tr><th>通证编号</th><th>红酒信息</th><th>批次</th><th>持有人</th><th>状态</th></tr></thead>
+                            <tbody>
+                                <tr v-if="nfts.length === 0"><td colspan="5">暂无已铸造的红酒</td></tr>
+                                <tr v-for="nft in nfts" :key="nft.token_id">
+                                    <td class="mono">{{ nft.token_id }}</td>
+                                    <td>{{ nft.metadata.vintage }} {{ nft.metadata.grape }}</td>
+                                    <td>{{ nft.metadata.batch }}</td>
+                                    <td class="mono">{{ shortHash(nft.owner) }}</td>
+                                    <td><span class="badge" :class="nft.status === 'OK' ? 'badge-ok' : 'badge-damaged'">{{ nft.status === 'OK' ? '完好' : '受损' }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGISTICS: 物流 -->
+            <div v-if="currentView === 'logistics'">
+                <div class="card">
+                    <h2>传感器数据上链</h2>
+                    <p class="subtitle">记录运输过程中的温度和位置数据</p>
+                    <form @submit.prevent="logSensor" class="form-grid">
+                        <div class="form-group">
+                            <label>选择酒瓶</label>
+                            <select v-model="logisticsData.token_id" required>
+                                <option value="">-- 选择酒瓶 --</option>
+                                <option v-for="nft in nfts" :key="nft.token_id" :value="nft.token_id">
+                                    {{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>温度 (°C)</label>
+                            <input v-model="logisticsData.temperature" type="number" step="0.1" required>
+                            <p v-if="parseFloat(logisticsData.temperature) > 25" class="warning">超过 25°C 将触发智能合约，标记酒瓶为"受损"！</p>
+                        </div>
+                        <div class="form-group"><label>位置</label><input v-model="logisticsData.location" required></div>
+                    </form>
+                    <button @click="logSensor" class="btn">提交数据</button>
+                    <button @click="mineBlock" class="btn btn-secondary">挖矿确认交易</button>
+                </div>
+            </div>
+
+            <!-- TRANSFER: 转让 -->
+            <div v-if="currentView === 'transfer'">
+                <div class="card">
+                    <h2>所有权转让</h2>
+                    <p class="subtitle">将酒瓶 NFT 转让给新持有人</p>
+                    <form @submit.prevent="transferNFT" class="form-grid">
+                        <div class="form-group">
+                            <label>选择酒瓶</label>
+                            <select v-model="transferData.token_id" required>
+                                <option value="">-- 选择酒瓶 --</option>
+                                <option v-for="nft in nfts" :key="nft.token_id" :value="nft.token_id">
+                                    {{ nft.token_id }} - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>新持有人地址</label><input v-model="transferData.to" required></div>
+                    </form>
+                    <button @click="transferNFT" class="btn">发起转让</button>
+                    <button @click="mineBlock" class="btn btn-secondary">挖矿确认交易</button>
+                </div>
+            </div>
+
+            <!-- EXPLORER: 区块浏览器 -->
+            <div v-if="currentView === 'explorer'">
+                <h2>区块链浏览器</h2>
+                <p class="subtitle">实时查看 VinoChain 网络上的区块生成与链接状态</p>
+                <div class="chain-scroll-container">
+                    <div v-for="(block, idx) in chain" :key="block.index" class="block-wrapper">
+                        <div class="block-node" :class="{genesis: idx===0, selected: selectedBlockIndex===idx}" @click="selectBlock(idx)">
+                            <div class="block-header">
+                                <span>区块 #{{ block.index }}</span>
+                                <small>{{ formatDate(block.timestamp) }}</small>
+                            </div>
+                            <div class="block-hash">
+                                <strong>Hash:</strong> {{ shortHash(block.hash) }}<br>
+                                <strong>Prev:</strong> {{ shortHash(block.prev_hash) }}
+                            </div>
+                            <div class="block-txs">
+                                <strong>交易数:</strong> {{ block.transactions.length }}
+                            </div>
+                            <div class="block-nonce">Nonce: {{ block.nonce }}</div>
+                        </div>
+                        <div v-if="idx < chain.length - 1" class="block-connector"></div>
+                    </div>
+                </div>
+
+                <div v-if="selectedBlock" class="card block-detail-card">
+                    <h3>区块 #{{ selectedBlock.index }} 详情</h3>
+                    <table class="detail-table">
+                        <tr><td><strong>索引:</strong></td><td>{{ selectedBlock.index }}</td></tr>
+                        <tr><td><strong>时间戳:</strong></td><td>{{ formatDate(selectedBlock.timestamp) }}</td></tr>
+                        <tr><td><strong>Nonce:</strong></td><td>{{ selectedBlock.nonce }}</td></tr>
+                        <tr><td><strong>前区块哈希:</strong></td><td class="mono" style="word-break:break-all;">{{ selectedBlock.prev_hash }}</td></tr>
+                        <tr><td><strong>当前区块哈希:</strong></td><td class="mono" style="word-break:break-all;">{{ selectedBlock.hash }}</td></tr>
+                    </table>
+                    <h4 style="margin-top:1rem;">交易列表 ({{ selectedBlock.transactions.length }})</h4>
+                    <div v-if="selectedBlock.transactions.length === 0" style="color:#888;">创世区块，无交易</div>
+                    <div v-for="(tx, i) in selectedBlock.transactions" :key="i" class="tx-item">
+                        <strong>{{ tx.tx_type }}</strong> <span class="mono">{{ shortHash(tx.tx_id) }}</span>
+                        <pre class="json-tree">{{ JSON.stringify(tx.payload, null, 2) }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAMPER: 篡改演示 -->
+            <div v-if="currentView === 'tamper'">
+                <h2>数据篡改演示</h2>
+                <p class="subtitle">模拟恶意节点修改历史数据，观察区块链如何检测篡改</p>
+
+                <div class="form-group">
+                    <label>选择要攻击的区块:</label>
+                    <select v-model="tamperBlockIndex" @change="loadTamperBlock">
+                        <option value="">-- 选择区块 --</option>
+                        <option v-for="(b, i) in chain" :key="i" :value="i" :disabled="b.transactions.length === 0">
+                            区块 #{{ b.index }} ({{ b.transactions.length }} 笔交易)
+                        </option>
+                    </select>
+                </div>
+
+                <div v-if="tamperBlock" class="tamper-workspace">
+                    <div class="tamper-editor" :class="{active: chainBroken}">
+                        <h3>恶意节点编辑器</h3>
+                        <p v-if="tamperBlock.transactions.length === 0" style="color:#888;">此区块无交易可篡改</p>
+                        <div v-for="(tx, i) in tamperBlock.transactions" :key="i" class="tx-edit-item">
+                            <strong>交易 #{{ i }}: {{ tx.tx_type }}</strong>
+                            <div v-if="tx.payload && typeof tx.payload === 'object'" class="payload-fields">
+                                <div v-for="(val, key) in tx.payload" :key="key" class="form-group" style="margin-bottom:0.5rem;">
+                                    <label style="font-size:0.85rem;">{{ key }}:</label>
+                                    <input v-model="tx.payload[key]" style="padding:6px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tamper-result">
+                        <h3>共识验证结果</h3>
+                        <label>原始哈希 (链上记录):</label>
+                        <div class="hash-display valid">{{ originalHash }}</div>
+                        <label>篡改后哈希 (重新计算):</label>
+                        <div class="hash-display" :class="chainBroken ? 'invalid' : 'valid'">{{ tamperedHash }}</div>
+
+                        <div v-if="chainBroken" class="chain-status status-broken">
+                            <div>链断裂！篡改被检测！</div>
+                            <p>区块 #{{ tamperBlock.index }} 的哈希已改变，与区块 #{{ tamperBlock.index + 1 }} 的 prev_hash 不匹配。</p>
+                        </div>
+                        <div v-else class="chain-status status-ok">
+                            <div>数据完整</div>
+                        </div>
+
+                        <div v-if="nextBlockPrevHash" style="margin-top:1rem;">
+                            <label>下一区块的 prev_hash:</label>
+                            <div class="hash-display">{{ nextBlockPrevHash }}</div>
+                            <p v-if="chainBroken" style="color:var(--danger);font-size:0.9rem;">
+                                上方哈希不匹配！从此区块开始，整条链均为无效。
+                            </p>
+                        </div>
+
+                        <button @click="confirmTamper"
+                                :class="chainBroken ? 'btn btn-danger' : 'btn btn-secondary'"
+                                style="margin-top:1.5rem;width:100%;">
+                            {{ chainBroken ? '确认篡改 (永久写入)' : '永久写入当前数据' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer>
+            &copy; 2024 VinoChain. 区块链技术保障红酒真品溯源。
+        </footer>
+    </div>
+    {% endraw %}
+    <script src="{{ url_for('static', filename='js/vue-app.js') }}"></script>
+</body>
+</html>
