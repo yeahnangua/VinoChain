@@ -50,7 +50,7 @@ createApp({
         };
 
         const formatDate = (ts) => ts ? new Date(ts * 1000).toLocaleString('zh-CN') : 'N/A';
-        const shortHash = (h) => h ? h.substring(0, 12) + '...' : '';
+        const shortHash = (h) => h ? h.substring(0, 12) : '';
 
         const loadChain = async () => {
             try {
@@ -215,7 +215,8 @@ createApp({
                     } else {
                         nextBlockPrevHash.value = '';
                     }
-                    chainBroken.value = data.chain_broken;
+                    // Fix: Also check hash mismatch for last block (no next block to compare)
+                    chainBroken.value = data.chain_broken || (data.tampered_hash !== originalHash.value);
                     console.log('chainBroken set to:', chainBroken.value);
                 }
             } catch (e) {

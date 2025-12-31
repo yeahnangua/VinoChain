@@ -43,7 +43,13 @@
                     <h1>真伪验证</h1>
                     <p class="subtitle">输入酒瓶通证编号，查询区块链上的完整溯源记录</p>
                     <form @submit.prevent="verifyBottle" class="search-box">
-                        <input v-model="verifyId" placeholder="输入通证编号 (Token ID)" required>
+                        <select v-if="nfts.length > 0" v-model="verifyId" required>
+                            <option value="">-- 选择酒瓶验证 --</option>
+                            <option v-for="nft in nfts" :key="nft.token_id" :value="nft.token_id">
+                                {{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}
+                            </option>
+                        </select>
+                        <input v-else v-model="verifyId" placeholder="输入通证编号 (Token ID)" required>
                         <button type="submit" class="btn">验证</button>
                     </form>
                 </div>

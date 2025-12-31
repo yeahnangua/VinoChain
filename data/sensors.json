@@ -1,29 +1,9 @@
 {
-  "d40e6fc1669d4875866976b3cc556620": [
+  "3b7dca85dd8f4f70be4780c72c08f28a": [
     {
-      "timestamp": 1766916471.199214,
-      "temperature": 20.0,
+      "timestamp": 1766982836.3292081,
+      "temperature": 30.0,
       "location": "1"
-    },
-    {
-      "timestamp": 1766916477.832656,
-      "temperature": 30.0,
-      "location": "2"
-    },
-    {
-      "timestamp": 1766916483.469255,
-      "temperature": 20.0,
-      "location": "3"
-    },
-    {
-      "timestamp": 1766916503.7115679,
-      "temperature": 30.0,
-      "location": "3"
-    },
-    {
-      "timestamp": 1766916508.485635,
-      "temperature": 20.0,
-      "location": "2"
     }
   ]
 }

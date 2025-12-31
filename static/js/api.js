@@ -41,7 +41,7 @@ const UI = {
         setTimeout(() => toast.remove(), 4000);
     },
     formatDate: (ts) => ts ? new Date(ts * 1000).toLocaleString() : 'N/A',
-    shortHash: (hash) => hash ? `${hash.substring(0, 12)}...` : '',
+    shortHash: (hash) => hash ? `${hash.substring(0, 12)}` : '',
     setLoading: (btn, isLoading, text = 'Processing...') => {
         if (isLoading) {
             btn.dataset.originalText = btn.textContent;

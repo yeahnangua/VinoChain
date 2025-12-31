@@ -81,5 +81,7 @@ class Blockchain:
             for tx in block.transactions:
                 payload = tx.get("payload", {})
                 if payload.get("token_id") == token_id:
-                    history.append(tx)
+                    tx_type = tx.get("tx_type")
+                    if tx_type in ("TRANSFER", "SENSOR"):
+                        history.append(tx)
         return history
