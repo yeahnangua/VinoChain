@@ -1,0 +1,157 @@
+{
+  "id": "IMPL-001",
+  "title": "将验证表单的文本输入替换为下拉选择器",
+  "status": "completed",
+  "context_package_path": ".workflow/active/WFS-query-dropdown-selector/.process/context-package.json",
+  "cli_execution_id": "WFS-query-dropdown-selector-IMPL-001",
+  "cli_execution": {
+    "strategy": "new"
+  },
+  "meta": {
+    "type": "feature",
+    "agent": "@code-developer",
+    "execution_group": null,
+    "module": null,
+    "execution_config": {
+      "method": "agent",
+      "cli_tool": "auto",
+      "enable_resume": true,
+      "previous_cli_id": null
+    }
+  },
+  "context": {
+    "requirements": [
+      "替换 1 个 HTML 元素: templates/spa.html:46 的 input 元素改为 select 下拉框",
+      "实现 3 个核心功能: [下拉选项列表, 选项显示格式, 空状态处理]",
+      "保持 1 个现有绑定: v-model=\"verifyId\" 不变(继续绑定到现有 ref)",
+      "复用 1 个数据源: nfts ref 数组(已在 onMounted 加载)",
+      "遵循 1 个现有模式: templates/spa.html:150-155 的物流视图下拉框实现"
+    ],
+    "focus_paths": [
+      "templates/spa.html"
+    ],
+    "acceptance": [
+      "1 个元素替换完成: 验证 templates/spa.html:46 从 input 变为 select (手动检查文件)",
+      "下拉框显示 nfts.length 个选项: 验证 v-for=\"nft in nfts\" 渲染正确 (浏览器检查)",
+      "选项格式匹配物流视图: 验证显示为 '{{token_id前8位}}... - {{vintage}} {{grape}}' (浏览器检查)",
+      "空状态有降级处理: 验证 nfts.length=0 时显示文本输入框 (浏览器检查空数据情况)",
+      "现有功能不受影响: 验证 verifyBottle() 函数仍正常工作 (提交表单测试)"
+    ],
+    "depends_on": [],
+    "inherited": null,
+    "shared_context": {
+      "tech_stack": [
+        "Vue.js 3 Composition API",
+        "v-model 双向绑定",
+        "v-for 列表渲染"
+      ],
+      "ui_pattern": "Select-only dropdown (遵循现有物流/转移视图模式)",
+      "empty_state_strategy": "条件渲染: nfts.length > 0 显示 select, 否则显示 input",
+      "display_format": "{{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}",
+      "conventions": [
+        "使用 v-model 双向绑定",
+        "使用 :value 绑定选项值",
+        "使用 :key 优化 v-for 渲染",
+        "required 属性保持表单验证"
+      ]
+    },
+    "artifacts": []
+  },
+  "flow_control": {
+    "pre_analysis": [
+      {
+        "step": "load_context_package",
+        "action": "加载上下文包获取项目结构和文件路径",
+        "commands": [
+          "Read(.workflow/active/WFS-query-dropdown-selector/.process/context-package.json)"
+        ],
+        "output_to": "context_package",
+        "on_error": "fail"
+      },
+      {
+        "step": "verify_reference_pattern",
+        "action": "读取现有下拉框实现模式作为参考",
+        "commands": [
+          "Read(templates/spa.html) lines 150-155"
+        ],
+        "output_to": "reference_pattern",
+        "on_error": "skip_optional"
+      },
+      {
+        "step": "verify_data_source",
+        "action": "确认 nfts 数据源和 verifyId ref 已存在",
+        "commands": [
+          "Read(static/js/vue-app.js) lines 9-11"
+        ],
+        "output_to": "data_binding_confirmation",
+        "on_error": "skip_optional"
+      }
+    ],
+    "implementation_approach": [
+      {
+        "step": 1,
+        "title": "替换文本输入为条件渲染的下拉框",
+        "description": "将 templates/spa.html:46 的 input 元素替换为条件渲染: 有数据时显示 select 下拉框, 无数据时显示 input 文本框",
+        "modification_points": [
+          "修改 1 个 HTML 元素: templates/spa.html:46",
+          "实现条件渲染: v-if=\"nfts.length > 0\" 控制 select 显示, v-else 控制 input 显示",
+          "保持表单结构: form 标签和 button 不变",
+          "保持绑定: v-model=\"verifyId\" 在两个元素上都保持一致"
+        ],
+        "logic_flow": [
+          "读取 templates/spa.html 文件",
+          "定位到第 46 行的 input 元素",
+          "替换为条件渲染结构:",
+          "  - select 元素 (v-if=\"nfts.length > 0\")",
+          "    - 包含空选项 (value=\"\"): '-- 选择酒瓶验证 --'",
+          "    - 包含 v-for 循环: v-for=\"nft in nfts\" :key=\"nft.token_id\" :value=\"nft.token_id\"",
+          "    - 显示格式: {{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}",
+          "    - 保持 v-model=\"verifyId\" 和 required 属性",
+          "  - input 元素 (v-else)",
+          "    - 保持原有 placeholder 和属性",
+          "    - 保持 v-model=\"verifyId\" 和 required 属性",
+          "验证替换后的语法正确性"
+        ],
+        "depends_on": [],
+        "output": "updated_template_file"
+      },
+      {
+        "step": 2,
+        "title": "浏览器功能测试",
+        "description": "在浏览器中验证下拉框功能和用户体验",
+        "modification_points": [
+          "测试 3 个场景: [有数据时下拉框, 无数据时文本框, 提交验证功能]"
+        ],
+        "logic_flow": [
+          "在浏览器中打开应用",
+          "验证场景 1: 有 NFT 数据时",
+          "  - 确认显示 select 下拉框",
+          "  - 确认下拉选项数量等于 nfts 数组长度",
+          "  - 确认选项显示格式正确 (token_id 前 8 位 + vintage + grape)",
+          "  - 选择一个选项并提交, 验证 verifyBottle() 函数正常工作",
+          "验证场景 2: 无 NFT 数据时 (模拟 nfts 数组为空)",
+          "  - 确认降级为 input 文本框",
+          "  - 确认可以手动输入 token_id",
+          "  - 确认提交验证功能正常",
+          "验证场景 3: 用户体验",
+          "  - 确认下拉框样式与物流视图一致",
+          "  - 确认 required 验证生效 (空选项无法提交)"
+        ],
+        "depends_on": [
+          1
+        ],
+        "output": "functional_validation_complete"
+      }
+    ],
+    "target_files": [
+      "templates/spa.html:input:46"
+    ]
+  },
+  "status_history": [
+    {
+      "from": "pending",
+      "to": "completed",
+      "changed_at": "2025-12-29T05:43:35Z"
+    }
+  ]
+}

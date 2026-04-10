@@ -1,0 +1,28 @@
+[
+  {
+    "session_id": "WFS-query-dropdown-selector",
+    "description": "在查询功能中添加下拉选择框",
+    "archived_at": "2025-12-29T12:30:00Z",
+    "archive_path": ".workflow/archives/WFS-query-dropdown-selector",
+    "metrics": {
+      "duration_hours": 0.5,
+      "tasks_completed": 1,
+      "summaries_generated": 1
+    },
+    "tags": ["vue", "dropdown", "ui-enhancement", "form", "verification"],
+    "lessons": {
+      "successes": [
+        "复用现有下拉框模式 (logistics view) 确保 UI 一致性",
+        "条件渲染 (v-if/v-else) 优雅处理空状态降级"
+      ],
+      "challenges": [],
+      "watch_patterns": [
+        {
+          "pattern": "当修改 spa.html 表单元素时",
+          "action": "检查 vue-app.js 中对应的 ref 绑定是否兼容",
+          "related_files": ["templates/spa.html", "static/js/vue-app.js"]
+        }
+      ]
+    }
+  }
+]

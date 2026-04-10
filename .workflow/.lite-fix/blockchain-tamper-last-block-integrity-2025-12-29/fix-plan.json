@@ -1,0 +1,39 @@
+{
+  "summary": "修复最后一个区块篡改检测逻辑：当 tamperedHash 与 originalHash 不同时，即使是最后一个区块（没有后续区块），也应显示数据被篡改",
+  "root_cause": "前端 checkTampered 函数直接使用后端返回的 chain_broken 值，但最后一个区块没有下一个区块可比较 prev_hash，导致 chain_broken 始终为 false",
+  "strategy": "immediate_patch",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "修复前端篡改检测逻辑",
+      "scope": "static/js/vue-app.js",
+      "action": "Fix",
+      "description": "在 checkTampered 函数中，除了使用后端返回的 chain_broken，还要检查 tamperedHash !== originalHash 来判断数据完整性",
+      "modification_points": [
+        "static/js/vue-app.js"
+      ],
+      "implementation": [
+        "1. 在 checkTampered 函数中（约 218 行），修改 chainBroken 的赋值逻辑",
+        "2. 判断条件改为：data.chain_broken || (data.tampered_hash !== originalHash.value)",
+        "3. 这样即使是最后一个区块，只要 hash 变了就会显示篡改状态"
+      ],
+      "verification": [
+        "篡改最后一个区块的数据，确认显示'链断裂'或'数据被篡改'",
+        "篡改中间区块的数据，确认原有逻辑仍然正常工作",
+        "不修改数据时，确认显示'数据完整'"
+      ],
+      "depends_on": [],
+      "complexity": "low"
+    }
+  ],
+  "estimated_time": "5-10 分钟",
+  "recommended_execution": "Agent",
+  "severity": "Medium",
+  "risk_level": "Low",
+  "_metadata": {
+    "timestamp": "2025-12-29T08:00:00.000Z",
+    "source": "direct-planning",
+    "planning_mode": "direct",
+    "diagnosis_angles": ["data-integrity"]
+  }
+}

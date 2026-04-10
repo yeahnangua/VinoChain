@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "task_description": "在查询功能中添加下拉选择框 - 将验证表单的文本输入替换为下拉选择器，使用现有 NFT 列表作为数据源",
+    "timestamp": "2025-12-29T12:00:00Z",
+    "keywords": [
+      "dropdown",
+      "select",
+      "verification",
+      "vue",
+      "v-model",
+      "form",
+      "nft",
+      "ui-enhancement"
+    ],
+    "complexity": "low",
+    "session_id": "WFS-query-dropdown-selector",
+    "tech_stack": {
+      "frontend": "Vue.js 3",
+      "backend": "Flask",
+      "architecture": "SPA"
+    }
+  },
+  "project_context": {
+    "architecture_patterns": [
+      "MVVM (Vue.js Composition API)",
+      "Single-file SPA with reactive data binding",
+      "Registry pattern for NFT management",
+      "Singleton pattern for blockchain state"
+    ],
+    "coding_conventions": {
+      "naming": {
+        "reactive_refs": "camelCase with ref() suffix",
+        "template_directives": "v-model for two-way binding",
+        "event_handlers": "@submit.prevent pattern"
+      },
+      "ui_patterns": {
+        "dropdown_structure": "select element with v-model binding",
+        "option_display": "{{ token_id.substring(0,8) }}... - {{ metadata.vintage }} {{ metadata.grape }}",
+        "form_submission": "@submit.prevent directive with async handler"
+      },
+      "data_binding": {
+        "reactive_primitives": "ref() for primitive values, reactive() for objects",
+        "template_binding": "v-model for form inputs, v-for for list rendering"
+      }
+    },
+    "tech_stack": {
+      "language": "JavaScript ES6",
+      "frameworks": [
+        {
+          "name": "Vue.js",
+          "version": "3",
+          "cdn": "unpkg.com/vue@3/dist/vue.global.prod.js",
+          "composition_api": true
+        },
+        {
+          "name": "Flask",
+          "version": ">=2.3.0",
+          "role": "API backend"
+        }
+      ],
+      "libraries": [],
+      "apis": [
+        "/api/nfts (GET) - Fetch NFT list",
+        "/api/verify/{token_id} (GET) - Verify bottle by token ID"
+      ]
+    }
+  },
+  "project_guidelines": {
+    "conventions": {
+      "coding_style": [],
+      "naming_patterns": [],
+      "file_structure": [],
+      "documentation": []
+    },
+    "constraints": {
+      "architecture": [],
+      "tech_stack": [],
+      "performance": [],
+      "security": []
+    },
+    "quality_rules": [],
+    "learnings": []
+  },
+  "assets": {
+    "documentation": [],
+    "source_code": [
+      {
+        "path": "templates/spa.html",
+        "role": "ui-template",
+        "description": "Main SPA template containing verification form (lines 45-48) and existing dropdown patterns (lines 150-155, 177-182)",
+        "dependencies": [
+          "static/js/vue-app.js",
+          "static/css/style.css"
+        ],
+        "exports": [],
+        "relevance_score": 0.95,
+        "modification_target": true,
+        "integration_points": [
+          {
+            "line": 46,
+            "type": "ui-replacement",
+            "description": "Replace text input with select dropdown for verification form"
+          }
+        ]
+      },
+      {
+        "path": "static/js/vue-app.js",
+        "role": "vue-application",
+        "description": "Main Vue 3 application logic with verifyBottle() handler (line 255-263), verifyId ref (line 11), and nfts data source (line 9)",
+        "dependencies": [
+          "static/js/api.js"
+        ],
+        "exports": [
+          "verifyId",
+          "verifyResult",
+          "verifyBottle",
+          "nfts",
+          "loadNFTs"
+        ],
+        "relevance_score": 0.90,
+        "modification_target": false,
+        "integration_points": [
+          {
+            "line": 11,
+            "type": "data-binding",
+            "description": "Existing verifyId ref - no changes needed, dropdown will bind to same variable"
+          },
+          {
+            "line": 9,
+            "type": "data-source",
+            "description": "nfts array provides dropdown options, already loaded on mount (line 290)"
+          }
+        ]
+      },
+      {
+        "path": "static/css/style.css",
+        "role": "styling",
+        "description": "Global styles with form-group (line 98) and select element styling (line 113)",
+        "dependencies": [],
+        "exports": [],
+        "relevance_score": 0.75,
+        "modification_target": false,
+        "integration_points": []
+      }
+    ],
+    "config": [],
+    "tests": []
+  },
+  "dependencies": {
+    "internal": [
+      {
+        "from": "templates/spa.html",
+        "to": "static/js/vue-app.js",
+        "type": "template-binding",
+        "description": "Template uses v-model=\"verifyId\" and @submit.prevent=\"verifyBottle\" bindings"
+      },
+      {
+        "from": "templates/spa.html",
+        "to": "static/css/style.css",
+        "type": "style-reference",
+        "description": "Template uses .form-group, .search-box, and select element classes"
+      },
+      {
+        "from": "static/js/vue-app.js",
+        "to": "static/js/api.js",
+        "type": "api-dependency",
+        "description": "Vue app calls api() helper for /api/nfts and /api/verify endpoints"
+      }
+    ],
+    "external": [
+      {
+        "package": "Vue.js",
+        "version": "3",
+        "source": "CDN (unpkg.com)",
+        "usage": "Reactive UI framework with Composition API (ref, reactive, computed, onMounted)"
+      }
+    ]
+  },
+  "brainstorm_artifacts": {
+    "guidance_specification": {
+      "exists": false,
+      "content": null
+    },
+    "role_analyses": [],
+    "synthesis_output": {
+      "exists": false,
+      "content": null
+    }
+  },
+  "conflict_detection": {
+    "risk_level": "low",
+    "risk_factors": {
+      "existing_implementations": [
+        "templates/spa.html:46 (verification form input)"
+      ],
+      "api_changes": false,
+      "architecture_changes": false,
+      "data_model_changes": false,
+      "breaking_changes": []
+    },
+    "affected_modules": [
+      "verification-ui"
+    ],
+    "mitigation_strategy": "Simple UI replacement - replace single input element with select dropdown following existing pattern from logistics/transfer views. No backend changes, no data structure changes, existing verifyBottle() function remains compatible."
+  },
+  "exploration_results": {
+    "manifest_path": ".workflow/active/WFS-query-dropdown-selector/.process/explorations-manifest.json",
+    "exploration_count": 1,
+    "complexity": "Low",
+    "angles": [
+      "patterns"
+    ],
+    "explorations": [
+      {
+        "angle": "patterns",
+        "file": "exploration-patterns.json",
+        "path": ".workflow/active/WFS-query-dropdown-selector/.process/exploration-patterns.json",
+        "index": 1,
+        "summary": {
+          "relevant_files_count": 3,
+          "key_patterns": "Vue 3 v-model binding with select dropdown, existing pattern at logistics/transfer views",
+          "integration_points": "templates/spa.html:46 (input replacement), static/js/vue-app.js:11 (verifyId ref), static/js/vue-app.js:9 (nfts data source)"
+        }
+      }
+    ],
+    "aggregated_insights": {
+      "critical_files": [
+        {
+          "path": "templates/spa.html",
+          "relevance": 0.95,
+          "mentioned_by_angles": [
+            "patterns"
+          ],
+          "reason": "Contains target modification point (line 46) and reference patterns (lines 150-155, 177-182)"
+        },
+        {
+          "path": "static/js/vue-app.js",
+          "relevance": 0.90,
+          "mentioned_by_angles": [
+            "patterns"
+          ],
+          "reason": "Provides data binding (verifyId ref) and data source (nfts array)"
+        },
+        {
+          "path": "static/css/style.css",
+          "relevance": 0.75,
+          "mentioned_by_angles": [
+            "patterns"
+          ],
+          "reason": "Contains styling for form elements and select dropdown"
+        }
+      ],
+      "conflict_indicators": [],
+      "clarification_needs": [
+        {
+          "question": "Should the dropdown allow manual text input (combobox) or be select-only?",
+          "context": "UI implementation choice",
+          "options": [
+            "Select-only dropdown (matches existing logistics/transfer pattern)",
+            "Combobox with both dropdown and text input capability"
+          ],
+          "recommended_index": 0,
+          "source_angle": "patterns"
+        },
+        {
+          "question": "Should empty NFT list show a disabled dropdown or keep text input as fallback?",
+          "context": "Edge case handling for empty data source",
+          "options": [
+            "Show disabled dropdown with '-- 暂无可用酒瓶 --' message",
+            "Conditionally render: dropdown if nfts.length > 0, else text input"
+          ],
+          "recommended_index": 1,
+          "source_angle": "patterns"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint": "Must follow existing dropdown pattern from logistics/transfer views for UI consistency",
+          "source_angle": "patterns"
+        },
+        {
+          "constraint": "Dropdown value must remain compatible with verifyBottle() function expecting token_id string",
+          "source_angle": "patterns"
+        },
+        {
+          "constraint": "Display format should match existing pattern: truncated token_id + vintage + grape variety",
+          "source_angle": "patterns"
+        },
+        {
+          "constraint": "No backend changes needed - existing /api/verify endpoint expects token_id string",
+          "source_angle": "patterns"
+        }
+      ],
+      "all_patterns": [
+        {
+          "pattern_name": "dropdown_implementation",
+          "description": "Existing dropdown pattern using v-model binding with select element",
+          "example_location": "templates/spa.html:150-155",
+          "source_angle": "patterns"
+        },
+        {
+          "pattern_name": "data_binding",
+          "description": "Two-way binding using v-model directive",
+          "example_location": "static/js/vue-app.js:11, templates/spa.html:46",
+          "source_angle": "patterns"
+        },
+        {
+          "pattern_name": "form_submission",
+          "description": "Form with @submit.prevent directive",
+          "example_location": "templates/spa.html:45-48",
+          "source_angle": "patterns"
+        },
+        {
+          "pattern_name": "data_source",
+          "description": "NFTs array loaded on mount and refreshed after mining",
+          "example_location": "static/js/vue-app.js:9,62-67,290",
+          "source_angle": "patterns"
+        },
+        {
+          "pattern_name": "display_format",
+          "description": "Truncated token_id with metadata for user-friendly display",
+          "example_location": "templates/spa.html:153",
+          "source_angle": "patterns"
+        }
+      ],
+      "all_integration_points": [
+        {
+          "file": "templates/spa.html",
+          "line": 46,
+          "description": "Replace text input with select dropdown in verification form",
+          "integration_strategy": "Replace input element with select dropdown following logistics pattern (lines 150-155)",
+          "source_angle": "patterns"
+        },
+        {
+          "file": "static/js/vue-app.js",
+          "line": 11,
+          "description": "verifyId ref already exists - no changes needed to data structure",
+          "integration_strategy": "Keep existing ref; dropdown v-model will bind to same variable",
+          "source_angle": "patterns"
+        },
+        {
+          "file": "static/js/vue-app.js",
+          "line": 290,
+          "description": "NFTs already loaded on mount - data source ready",
+          "integration_strategy": "No changes needed; nfts array provides dropdown options",
+          "source_angle": "patterns"
+        }
+      ]
+    }
+  }
+}

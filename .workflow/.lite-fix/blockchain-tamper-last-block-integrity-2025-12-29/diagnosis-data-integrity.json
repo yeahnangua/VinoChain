@@ -1,0 +1,66 @@
+{
+  "symptom": "当篡改的区块是链上最后一个区块时，即使 originalHash 和 tamperedHash 不同，界面仍显示'数据完整'而非'链断裂'",
+  "root_cause": {
+    "file": "static/js/vue-app.js",
+    "line_range": "143-146, 218",
+    "issue": "当被篡改的区块是最后一个区块时（没有下一个区块），后端返回 chain_broken=false（因为没有下一个区块的 prev_hash 可以比较），前端直接使用这个值。但实际上，如果 tamperedHash !== originalHash，数据已经被篡改，即使没有后续区块也应该显示篡改状态。",
+    "confidence": 0.95
+  },
+  "affected_files": [
+    {
+      "path": "static/js/vue-app.js",
+      "relevance": 0.95,
+      "rationale": "前端 chainBroken 状态判断逻辑，在最后一个区块时固定设为 false"
+    },
+    {
+      "path": "app.py",
+      "relevance": 0.85,
+      "rationale": "后端 /api/chain/tamper 端点，当没有下一个区块时返回 chain_broken=false"
+    },
+    {
+      "path": "templates/spa.html",
+      "relevance": 0.7,
+      "rationale": "UI 模板，根据 chainBroken 显示数据完整或链断裂状态"
+    }
+  ],
+  "reproduction_steps": [
+    "1. 创建一条有多个区块的区块链",
+    "2. 在区块浏览器中选择最后一个区块进行篡改模拟",
+    "3. 修改区块中的任意交易数据",
+    "4. 观察：originalHash 和 tamperedHash 不同，但界面显示'数据完整'"
+  ],
+  "fix_hints": [
+    {
+      "approach": "前端修复",
+      "description": "在 checkTampered 函数中，除了检查 chain_broken，还要检查 tamperedHash !== originalHash",
+      "code_location": "static/js/vue-app.js:218"
+    },
+    {
+      "approach": "后端修复",
+      "description": "在 /api/chain/tamper 端点中，当是最后一个区块时，通过比较 original_hash 和 tampered_hash 来判断数据完整性",
+      "code_location": "app.py:226-230"
+    },
+    {
+      "approach": "综合修复（推荐）",
+      "description": "引入新的状态变量 hashMismatch，区分'链断裂'和'数据被篡改'两种不同的异常状态"
+    }
+  ],
+  "dependencies": [],
+  "constraints": [
+    "不能破坏现有的链完整性验证逻辑",
+    "需要区分两种情况：1) 中间区块篡改导致链断裂 2) 最后区块篡改但链未断裂"
+  ],
+  "clarification_needs": [
+    {
+      "question": "修复方案选择：只在前端修复，还是前后端都修复？",
+      "context": "前端修复更简单快速，后端修复使 API 语义更清晰",
+      "options": ["仅前端修复（快速）", "前后端都修复（完整）"],
+      "recommended": 0
+    }
+  ],
+  "_metadata": {
+    "diagnosis_angle": "data-integrity",
+    "diagnosis_index": 1,
+    "timestamp": "2025-12-29T00:00:00.000Z"
+  }
+}

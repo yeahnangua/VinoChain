@@ -1,0 +1,15 @@
+{
+  "session_id": "blockchain-tamper-last-block-integrity-2025-12-29",
+  "bug_description": "在要篡改的 block 是最后一个 block 的情况下,即使显示在界面上的原 hash 和现 hash 不同了,但是还是显示数据完整",
+  "timestamp": "2025-12-29T08:00:00.000Z",
+  "severity": "Medium",
+  "diagnosis_count": 1,
+  "diagnoses": [
+    {
+      "angle": "data-integrity",
+      "file": "diagnosis-data-integrity.json",
+      "path": ".workflow/.lite-fix/blockchain-tamper-last-block-integrity-2025-12-29/diagnosis-data-integrity.json",
+      "index": 1
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "project_metadata": {
+    "name": "VinoChain",
+    "root_path": "/Users/txw/PycharmProjects/VinoChain",
+    "initialized_at": "2025-12-29T00:00:00Z",
+    "updated_at": "2025-12-29T00:00:00Z"
+  },
+  "technology_analysis": {
+    "description": "VinoChain is a blockchain-based wine supply chain management system that tracks wine products as NFTs throughout their lifecycle, with integrated sensor data monitoring, smart contract automation, and tamper detection capabilities. The system provides a single-page web application for producers, logistics, and consumers to interact with the blockchain.",
+    "languages": [
+      {
+        "name": "Python",
+        "version": "3.13",
+        "file_count": 11,
+        "line_count": 788,
+        "primary": true
+      },
+      {
+        "name": "JavaScript",
+        "version": "ES6",
+        "file_count": 6,
+        "line_count": 703,
+        "primary": false
+      },
+      {
+        "name": "HTML",
+        "version": "5",
+        "file_count": 6,
+        "line_count": 499,
+        "primary": false
+      },
+      {
+        "name": "CSS",
+        "version": "3",
+        "file_count": 1,
+        "line_count": 770,
+        "primary": false
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "Flask",
+        "version": ">=2.3.0",
+        "category": "web",
+        "primary": true
+      },
+      {
+        "name": "Vue.js",
+        "version": "3",
+        "category": "frontend",
+        "primary": true
+      }
+    ],
+    "build_tools": [],
+    "test_frameworks": [],
+    "architecture": {
+      "style": "Layered Architecture with SPA Frontend",
+      "layers": [
+        {
+          "name": "presentation",
+          "description": "Vue.js 3 Single Page Application (SPA) with reactive UI components",
+          "components": [
+            "static/js/vue-app.js",
+            "templates/spa.html",
+            "static/css/style.css"
+          ]
+        },
+        {
+          "name": "application",
+          "description": "Flask web server acting as API gateway and request orchestrator",
+          "components": [
+            "app.py"
+          ]
+        },
+        {
+          "name": "business-logic",
+          "description": "Core blockchain, NFT registry, smart contracts, and state management",
+          "components": [
+            "core/blockchain.py",
+            "core/nft.py",
+            "core/state.py",
+            "core/contract.py",
+            "core/transaction.py",
+            "core/block.py"
+          ]
+        },
+        {
+          "name": "data-access",
+          "description": "JSON file-based persistence layer",
+          "components": [
+            "storage/json_store.py",
+            "data/*.json"
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "name": "MVVM",
+          "description": "Model-View-ViewModel pattern in Vue.js frontend",
+          "location": "static/js/vue-app.js"
+        },
+        {
+          "name": "Registry",
+          "description": "NFTRegistry provides centralized access to all NFT tokens",
+          "location": "core/nft.py:NFTRegistry"
+        },
+        {
+          "name": "State",
+          "description": "WorldState consolidates application state from blockchain history",
+          "location": "core/state.py:WorldState"
+        },
+        {
+          "name": "DAO",
+          "description": "Data Access Object pattern for JSON persistence",
+          "location": "storage/json_store.py"
+        },
+        {
+          "name": "Singleton",
+          "description": "Module-level singleton instances for blockchain, registry, and state",
+          "location": "app.py:61-64"
+        }
+      ]
+    },
+    "key_components": [
+      {
+        "name": "Flask App",
+        "path": "app.py",
+        "description": "Central application orchestrator that initializes all components, defines RESTful API endpoints, handles web requests, and bridges frontend to backend logic",
+        "importance": "critical",
+        "role": "application-controller"
+      },
+      {
+        "name": "Blockchain",
+        "path": "core/blockchain.py",
+        "description": "Core blockchain implementation with chain management, mempool, proof-of-work mining algorithm, and transaction history tracking",
+        "importance": "critical",
+        "role": "domain-logic"
+      },
+      {
+        "name": "Vue SPA",
+        "path": "static/js/vue-app.js",
+        "description": "Frontend single-page application providing reactive user interface for producers, logistics, consumers, blockchain explorer, and tamper detection features",
+        "importance": "critical",
+        "role": "presentation"
+      },
+      {
+        "name": "NFT Registry",
+        "path": "core/nft.py",
+        "description": "Manages NFT token lifecycle including minting, transfer, status updates, and provides in-memory registry for fast lookups",
+        "importance": "high",
+        "role": "domain-logic"
+      },
+      {
+        "name": "World State",
+        "path": "core/state.py",
+        "description": "Maintains current state of all assets by applying transactions from blockchain, serves as single source of truth for queries",
+        "importance": "high",
+        "role": "domain-logic"
+      },
+      {
+        "name": "Smart Contract Engine",
+        "path": "core/contract.py",
+        "description": "Implements temperature monitoring smart contracts that automatically detect breaches and trigger NFT status updates",
+        "importance": "high",
+        "role": "domain-logic"
+      },
+      {
+        "name": "Transaction System",
+        "path": "core/transaction.py",
+        "description": "Defines transaction types (NFT mint, transfer, sensor data) and transaction processing logic",
+        "importance": "medium",
+        "role": "domain-logic"
+      },
+      {
+        "name": "Block",
+        "path": "core/block.py",
+        "description": "Fundamental blockchain data structure with hash computation, nonce, and proof-of-work validation",
+        "importance": "medium",
+        "role": "domain-logic"
+      },
+      {
+        "name": "JSON Store",
+        "path": "storage/json_store.py",
+        "description": "Persistence layer providing read/write operations for JSON file storage, decouples application from storage mechanism",
+        "importance": "medium",
+        "role": "data-access"
+      },
+      {
+        "name": "Configuration",
+        "path": "config.py",
+        "description": "Centralized configuration for blockchain difficulty, temperature thresholds, and file paths",
+        "importance": "medium",
+        "role": "configuration"
+      }
+    ],
+    "dependencies": {
+      "direct": [
+        {
+          "name": "Flask",
+          "version": ">=2.3.0",
+          "type": "runtime"
+        }
+      ],
+      "indirect": []
+    }
+  },
+  "development_status": {
+    "completed_features": [
+      {
+        "name": "Core Blockchain",
+        "description": "Proof-of-work blockchain with block mining, chain validation, and tamper detection",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "NFT Wine Tracking",
+        "description": "NFT minting for wine batches with metadata (producer, vintage, grape, batch)",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "Ownership Transfer",
+        "description": "NFT transfer between owners with blockchain transaction recording",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "Sensor Integration",
+        "description": "Temperature sensor data logging with smart contract breach detection",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "Smart Contracts",
+        "description": "Automated temperature monitoring with NFT status updates on breach",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "Web Interface",
+        "description": "Vue.js SPA with producer, logistics, transfer, explorer, and tamper detection pages",
+        "completed_at": "2025-12-29"
+      },
+      {
+        "name": "Tamper Detection",
+        "description": "Blockchain tampering simulation and chain integrity validation",
+        "completed_at": "2025-12-29"
+      }
+    ],
+    "development_index": {
+      "feature": [],
+      "enhancement": [],
+      "bugfix": [],
+      "refactor": [],
+      "docs": []
+    },
+    "statistics": {
+      "total_features": 7,
+      "total_sessions": 0,
+      "last_updated": "2025-12-29T00:00:00Z"
+    }
+  },
+  "_metadata": {
+    "initialized_by": "cli-explore-agent",
+    "analysis_timestamp": "2025-12-29T00:00:00Z",
+    "analysis_mode": "deep-scan",
+    "analysis_sources": [
+      "bash-structural-scan",
+      "gemini-semantic-analysis"
+    ],
+    "schema_version": "1.0.0"
+  }
+}

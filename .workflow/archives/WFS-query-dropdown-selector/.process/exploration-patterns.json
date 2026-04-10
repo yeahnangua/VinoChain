@@ -1,0 +1,125 @@
+{
+  "project_structure": {
+    "frontend_framework": "Vue 3 (Composition API)",
+    "ui_files": [
+      "static/js/vue-app.js",
+      "templates/spa.html",
+      "static/css/style.css"
+    ],
+    "component_pattern": "Single-file SPA with reactive data binding",
+    "state_management": "Vue 3 ref() and reactive() primitives"
+  },
+  "relevant_files": [
+    {
+      "path": "templates/spa.html",
+      "relevance": 0.95,
+      "rationale": "Contains existing dropdown implementation patterns (lines 150-155, 177-182) for logistics and transfer forms; verification form at lines 45-48 where dropdown should be added"
+    },
+    {
+      "path": "static/js/vue-app.js",
+      "relevance": 0.90,
+      "rationale": "Main Vue application logic; verifyBottle() function at line 255-263 handles verification; verifyId ref at line 11 needs dropdown binding; nfts array at line 9 provides data source"
+    },
+    {
+      "path": "static/css/style.css",
+      "relevance": 0.75,
+      "rationale": "Form styling at line 98 (.form-group), select element styling at line 113, consistent with existing dropdown patterns"
+    }
+  ],
+  "patterns": {
+    "dropdown_implementation": {
+      "description": "Existing dropdown pattern using v-model binding with select element",
+      "example_code": "<!-- From logistics view, line 150-155 -->\n<select v-model=\"logisticsData.token_id\" required>\n  <option value=\"\">-- 选择酒瓶 --</option>\n  <option v-for=\"nft in nfts\" :key=\"nft.token_id\" :value=\"nft.token_id\">\n    {{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}\n  </option>\n</select>",
+      "location": "templates/spa.html:150-155"
+    },
+    "data_binding": {
+      "description": "Two-way binding using v-model directive",
+      "example_code": "// Vue reactive data\nconst verifyId = ref('');  // line 11\n\n<!-- Template binding -->\n<input v-model=\"verifyId\" placeholder=\"输入通证编号 (Token ID)\" required>",
+      "location": "static/js/vue-app.js:11, templates/spa.html:46"
+    },
+    "form_submission": {
+      "description": "Form with @submit.prevent directive",
+      "example_code": "<form @submit.prevent=\"verifyBottle\" class=\"search-box\">\n  <!-- form inputs -->\n  <button type=\"submit\" class=\"btn\">验证</button>\n</form>",
+      "location": "templates/spa.html:45-48"
+    },
+    "data_source": {
+      "description": "NFTs array loaded on mount and refreshed after mining",
+      "example_code": "const nfts = ref([]);  // line 9\n\nconst loadNFTs = async () => {\n  const data = await api('/api/nfts');\n  nfts.value = data.nfts || [];\n};  // line 62-67\n\nonMounted(() => { loadNFTs(); });  // line 290",
+      "location": "static/js/vue-app.js:9,62-67,290"
+    },
+    "display_format": {
+      "description": "Truncated token_id with metadata for user-friendly display",
+      "example_code": "{{ nft.token_id.substring(0,8) }}... - {{ nft.metadata.vintage }} {{ nft.metadata.grape }}",
+      "location": "templates/spa.html:153"
+    }
+  },
+  "dependencies": {
+    "vue_version": "Vue 3 (unpkg.com/vue@3/dist/vue.global.prod.js)",
+    "required_apis": [
+      "/api/nfts (GET) - Fetch NFT list for dropdown options",
+      "/api/verify/{token_id} (GET) - Existing verification endpoint"
+    ],
+    "reactive_primitives": [
+      "ref() - for primitive values like verifyId",
+      "reactive() - for object state (not needed for this task)",
+      "computed() - optional for filtering NFTs"
+    ]
+  },
+  "integration_points": [
+    {
+      "file": "templates/spa.html",
+      "line": 46,
+      "description": "Replace text input with select dropdown in verification form",
+      "current_code": "<input v-model=\"verifyId\" placeholder=\"输入通证编号 (Token ID)\" required>",
+      "integration_strategy": "Replace input element with select dropdown following logistics pattern (lines 150-155)"
+    },
+    {
+      "file": "static/js/vue-app.js",
+      "line": 11,
+      "description": "verifyId ref already exists - no changes needed to data structure",
+      "current_code": "const verifyId = ref('');",
+      "integration_strategy": "Keep existing ref; dropdown v-model will bind to same variable"
+    },
+    {
+      "file": "static/js/vue-app.js",
+      "line": 290,
+      "description": "NFTs already loaded on mount - data source ready",
+      "current_code": "onMounted(() => { loadChain(); loadNFTs(); });",
+      "integration_strategy": "No changes needed; nfts array provides dropdown options"
+    }
+  ],
+  "constraints": {
+    "ui_consistency": "Must follow existing dropdown pattern from logistics/transfer views for visual consistency",
+    "data_compatibility": "Dropdown value must remain compatible with verifyBottle() function expecting token_id string",
+    "user_experience": "Display format should match existing pattern: truncated token_id + vintage + grape variety",
+    "backwards_compatibility": "Existing verifyBottle() API call (line 258) expects string token_id - no backend changes needed"
+  },
+  "clarification_needs": [
+    {
+      "question": "Should the dropdown allow manual text input (combobox) or be select-only?",
+      "options": [
+        "Select-only dropdown (matches existing logistics/transfer pattern)",
+        "Combobox with both dropdown and text input capability"
+      ],
+      "recommended_index": 0,
+      "rationale": "Select-only maintains UI consistency and prevents invalid token_id input"
+    },
+    {
+      "question": "Should empty NFT list show a disabled dropdown or keep text input as fallback?",
+      "options": [
+        "Show disabled dropdown with '-- 暂无可用酒瓶 --' message",
+        "Conditionally render: dropdown if nfts.length > 0, else text input"
+      ],
+      "recommended_index": 1,
+      "rationale": "Text input fallback allows manual verification when NFT list hasn't loaded or is empty"
+    }
+  ],
+  "_metadata": {
+    "exploration_angle": "patterns",
+    "generated_at": "2025-12-29T12:00:00Z",
+    "task_session": "WFS-query-dropdown-selector",
+    "analysis_mode": "quick-scan",
+    "file_count": 7,
+    "pattern_count": 5
+  }
+}

@@ -4,21 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="94146024-85cf-4bc3-8b68-aa78feb73f4e" name="更改" comment="new">
-      <change afterPath="$PROJECT_DIR$/.idea/VinoChain.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.codex-session" beforeDir="false" afterPath="$PROJECT_DIR$/.codex-session" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gemini-session" beforeDir="false" afterPath="$PROJECT_DIR$/.gemini-session" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/blockchain.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/blockchain.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/chain.json" beforeDir="false" afterPath="$PROJECT_DIR$/data/chain.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/nfts.json" beforeDir="false" afterPath="$PROJECT_DIR$/data/nfts.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/sensors.json" beforeDir="false" afterPath="$PROJECT_DIR$/data/sensors.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/static/css/style.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/js/api.js" beforeDir="false" afterPath="$PROJECT_DIR$/static/js/api.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/js/vue-app.js" beforeDir="false" afterPath="$PROJECT_DIR$/static/js/vue-app.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/spa.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/spa.html" afterDir="false" />
-    </list>
+    <list default="true" id="94146024-85cf-4bc3-8b68-aa78feb73f4e" name="更改" comment="感觉改了很多，我只记得增加了主页有选择框" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -168,6 +154,7 @@
       <workItem from="1766901968622" duration="10169000" />
       <workItem from="1766982479976" duration="656000" />
       <workItem from="1767072383673" duration="20000" />
+      <workItem from="1767154129940" duration="98000" />
     </task>
     <task id="LOCAL-00001" summary="new">
       <option name="closed" value="true" />
@@ -177,7 +164,15 @@
       <option name="project" value="LOCAL" />
       <updated>1766916893567</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="感觉改了很多，我只记得增加了主页有选择框">
+      <option name="closed" value="true" />
+      <created>1767154190888</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1767154190888</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -196,7 +191,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="new" />
-    <option name="LAST_COMMIT_MESSAGE" value="new" />
+    <MESSAGE value="感觉改了很多，我只记得增加了主页有选择框" />
+    <option name="LAST_COMMIT_MESSAGE" value="感觉改了很多，我只记得增加了主页有选择框" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/VinoChain$main.coverage" NAME="main 覆盖结果" MODIFIED="1766657603751" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
